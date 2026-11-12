@@ -1,15 +1,16 @@
-import { useUser } from "@clerk/expo";
+import { useSession, useUser } from "@clerk/expo";
 import { useQueryClient } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { FormError } from "@/components/auth/FormError";
-import { Button, Screen, TextField } from "@/components/ui";
+import { Button, Screen, Text, TextField } from "@/components/ui";
 import { clerkErrorMessage } from "@/lib/clerkErrors";
 import { USERNAME_PATTERN, useProfileAttributes } from "@/lib/clerkSettings";
 import { useTranslations } from "@/lib/i18n";
 import { queryKeys } from "@/lib/queries";
+import { needsReverification, reverifyWithPassword } from "@/lib/reverification";
 import { spacing } from "@/lib/theme";
 
 // Edits whichever profile fields the Clerk instance has enabled (username on
@@ -20,12 +21,18 @@ export default function EditProfileScreen() {
     const t = useTranslations("mobile.account");
     const router = useRouter();
     const { user } = useUser();
+    const { session } = useSession();
     const queryClient = useQueryClient();
     const attributes = useProfileAttributes();
 
     const [username, setUsername] = useState(user?.username ?? "");
     const [firstName, setFirstName] = useState(user?.firstName ?? "");
     const [lastName, setLastName] = useState(user?.lastName ?? "");
+    // Asked for only when Clerk wants proof it is still the same person: a
+    // username can be changed freely for ten minutes after signing in, and
+    // after that not without the password (see lib/reverification).
+    const [confirming, setConfirming] = useState(false);
+    const [password, setPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const submittingRef = useRef(false);
@@ -38,7 +45,7 @@ export default function EditProfileScreen() {
         !attributes.firstName.enabled || !attributes.firstName.required || !!firstName.trim();
     const lastNameOk =
         !attributes.lastName.enabled || !attributes.lastName.required || !!lastName.trim();
-    const canSave = usernameOk && firstNameOk && lastNameOk;
+    const canSave = usernameOk && firstNameOk && lastNameOk && (!confirming || !!password);
 
     const save = useCallback(async () => {
         if (!user || !canSave || submittingRef.current) return;
@@ -46,8 +53,14 @@ export default function EditProfileScreen() {
         setBusy(true);
         setError(null);
         try {
+            if (confirming && session) await reverifyWithPassword(session, password);
             await user.update({
-                ...(attributes.username.enabled ? { username: username.trim() } : {}),
+                // Only a username that has changed is sent. Clerk guards the
+                // username, so sending it back unchanged would ask for the
+                // password from a learner who only corrected their name.
+                ...(attributes.username.enabled && username.trim() !== (user.username ?? "")
+                    ? { username: username.trim() }
+                    : {}),
                 ...(attributes.firstName.enabled ? { firstName: firstName.trim() } : {}),
                 ...(attributes.lastName.enabled ? { lastName: lastName.trim() } : {}),
             });
@@ -56,12 +69,32 @@ export default function EditProfileScreen() {
             queryClient.invalidateQueries({ queryKey: queryKeys.me });
             router.back();
         } catch (err) {
-            setError(clerkErrorMessage(err, t("genericError")));
+            if (needsReverification(err)) {
+                // An account made with Google has no password to show. Signing
+                // in again starts the ten minutes afresh, so say that.
+                if (session && user.passwordEnabled) setConfirming(true);
+                else setError(t("signInAgain"));
+            } else {
+                setError(clerkErrorMessage(err, t("genericError")));
+            }
         } finally {
             submittingRef.current = false;
             setBusy(false);
         }
-    }, [attributes, canSave, firstName, lastName, queryClient, router, t, user, username]);
+    }, [
+        attributes,
+        canSave,
+        confirming,
+        firstName,
+        lastName,
+        password,
+        queryClient,
+        router,
+        session,
+        t,
+        user,
+        username,
+    ]);
 
     return (
         <Screen edges={["bottom", "left", "right"]}>
@@ -99,6 +132,22 @@ export default function EditProfileScreen() {
                             textContentType="familyName"
                             onSubmitEditing={save}
                         />
+                    ) : null}
+
+                    {confirming ? (
+                        <>
+                            <Text variant="caption">{t("confirmWithPassword")}</Text>
+                            <TextField
+                                label={t("currentPassword")}
+                                value={password}
+                                onChangeText={setPassword}
+                                secureTextEntry
+                                autoFocus
+                                autoComplete="current-password"
+                                textContentType="password"
+                                onSubmitEditing={save}
+                            />
+                        </>
                     ) : null}
 
                     <FormError message={error} />

@@ -65,6 +65,8 @@
       "newPassword": "Kata sandi baru",
       "passwordMinLength": "Pakai paling sedikit 8 huruf atau angka.",
       "genericError": "Ada yang salah. Silakan coba lagi.",
+      "confirmWithPassword": "Untuk menjaga keamanan akun Anda, ketik kata sandi Anda untuk menyimpan perubahan ini.",
+      "signInAgain": "Untuk menjaga keamanan akun Anda, keluar lalu masuk lagi. Setelah itu, coba lagi.",
       "username": "Nama pengguna",
       "myLanguage": "Bahasa saya",
       "myLanguageHint": "Tekan dan tahan kata bahasa Inggris apa saja untuk melihatnya dalam bahasa ini."

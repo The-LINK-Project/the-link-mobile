@@ -1,4 +1,4 @@
-import { useUser } from "@clerk/expo";
+import { useSession, useUser } from "@clerk/expo";
 import { Stack, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -7,6 +7,7 @@ import { FormError } from "@/components/auth/FormError";
 import { Button, Screen, Text, TextField } from "@/components/ui";
 import { clerkErrorMessage } from "@/lib/clerkErrors";
 import { useTranslations } from "@/lib/i18n";
+import { needsReverification, reverifyWithPassword } from "@/lib/reverification";
 import { spacing } from "@/lib/theme";
 
 // Change the Clerk password (accounts that have one — the Account screen
@@ -17,6 +18,7 @@ export default function ChangePasswordScreen() {
     const t = useTranslations("mobile.account");
     const router = useRouter();
     const { user } = useUser();
+    const { session } = useSession();
 
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
@@ -32,11 +34,22 @@ export default function ChangePasswordScreen() {
         setBusy(true);
         setError(null);
         try {
-            await user.updatePassword({
-                currentPassword,
-                newPassword,
-                signOutOfOtherSessions: false,
-            });
+            const change = () =>
+                user.updatePassword({
+                    currentPassword,
+                    newPassword,
+                    signOutOfOtherSessions: false,
+                });
+            try {
+                await change();
+            } catch (err) {
+                // More than ten minutes after signing in, Clerk wants to be
+                // shown the password again first (see lib/reverification). The
+                // learner has just typed it, so nothing more is asked of them.
+                if (!session || !needsReverification(err)) throw err;
+                await reverifyWithPassword(session, currentPassword);
+                await change();
+            }
             router.back();
         } catch (err) {
             setError(clerkErrorMessage(err, t("genericError")));
@@ -44,7 +57,7 @@ export default function ChangePasswordScreen() {
             submittingRef.current = false;
             setBusy(false);
         }
-    }, [canSave, currentPassword, newPassword, router, t, user]);
+    }, [canSave, currentPassword, newPassword, router, session, t, user]);
 
     return (
         <Screen edges={["bottom", "left", "right"]}>

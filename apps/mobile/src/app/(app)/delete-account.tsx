@@ -28,7 +28,9 @@ export default function DeleteAccountScreen() {
     // A try that may have reached the server although no answer came back.
     const maybeSentRef = useRef(false);
 
-    const confirmed = confirmation.trim() === CONFIRMATION;
+    // Capitals are asked for, and the keyboard is told to give them, but not
+    // every keyboard does. "delete" is the same word, typed on purpose.
+    const confirmed = confirmation.trim().toUpperCase() === CONFIRMATION;
 
     // Android reads the live region out; iOS has to be told.
     useEffect(() => {

@@ -77,6 +77,17 @@ async function confirm() {
     return user;
 }
 
+it("takes the word in small letters too, from a keyboard that gives no capitals", async () => {
+    const user = userEvent.setup();
+    render(<DeleteAccountScreen />);
+    const button = () => screen.getByRole("button", { name: text("mobile.account.deleteConfirm") });
+    const field = screen.getByLabelText(text("mobile.foundation.deleteTyped"));
+    await user.type(field, "delet");
+    expect(button().props.accessibilityState).toMatchObject({ disabled: true });
+    await user.type(field, "e");
+    expect(button().props.accessibilityState).toMatchObject({ disabled: false });
+});
+
 it("erases the phone's copy once the server has deleted the account", async () => {
     deleteAccount.mockResolvedValue({ success: true, cleanupPending: false });
     const user = await confirm();

@@ -65,6 +65,8 @@
       "newPassword": "Bagong password",
       "passwordMinLength": "Gumamit ng hindi bababa sa 8 letra o numero.",
       "genericError": "May nangyaring mali. Pakisubukan ulit.",
+      "confirmWithPassword": "Para manatiling ligtas ang iyong account, i-type ang iyong password para ma-save ang pagbabagong ito.",
+      "signInAgain": "Para manatiling ligtas ang iyong account, mag-sign out at mag-sign in ulit. Pagkatapos, subukan ulit.",
       "username": "Username",
       "myLanguage": "Aking wika",
       "myLanguageHint": "Pindutin nang matagal ang anumang salitang Ingles para makita ito sa wikang ito."

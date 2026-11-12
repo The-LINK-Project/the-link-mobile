@@ -67,6 +67,8 @@
       "newPassword": "New password",
       "passwordMinLength": "Use at least 8 letters or numbers.",
       "genericError": "Something went wrong. Please try again.",
+      "confirmWithPassword": "To keep your account safe, type your password to save this change.",
+      "signInAgain": "To keep your account safe, sign out and sign in again. Then try once more.",
       "username": "Username"
     },
     "common": {
