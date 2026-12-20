@@ -48,7 +48,7 @@ MAX_PER_DEVICE = 10
 # captures/iphone/ and captures/ipad/ (final) or draft/placeholder-captures/ (draft).
 SCREENSHOTS = [
     ("01-daily-life", "English for daily life in <em>Singapore</em>",
-     "Short lessons for the MRT, food, the clinic and work.", "screen-home-progress.png"),
+     "Short lessons for the MRT, food, the clinic, home and work.", "screen-home-progress.png"),
     ("02-ai-tutor", "Practise speaking with an <em>AI tutor</em>",
      "It explains in your language. You answer in English.", "screen-tutor.png"),
     ("03-your-language", "Every new word in <em>your language</em>",

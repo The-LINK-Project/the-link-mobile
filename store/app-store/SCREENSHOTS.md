@@ -67,5 +67,3 @@ The same screens as the Play listing, in the same order. The file name is what `
 | 8 | The app speaks *your language* | `screen-language-ta.png` | The "What is your language?" picker with Tamil selected. |
 
 For the iPad, take the same eight screens on the iPad simulator. **Check the iPad layout first.** The app has only been looked at on an Android tablet emulator. If a screen looks stretched or broken on iPad, fix it or ship iPhone-only for the first release (`supportsTablet: false`) before taking screenshots. Apple rejects iPad screenshots that show a blown-up phone layout.
-
-If lessons from `lessons/six-new` ship first, screen 1's subtitle ("the MRT, food, the clinic and work") and the description in `store.config.json` should name the new topics too.

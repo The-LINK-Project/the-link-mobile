@@ -1,6 +1,6 @@
 # App Store listing
 
-Everything for the App Store listing that can be written before the Apple Developer account exists. Written on 6 November 2026, from the code on branch `ios/app-store-prep`.
+Everything for the App Store listing that can be written before the Apple Developer account exists. Written on 6 November 2026, from the code on branch `ios/app-store-prep`. The description was updated on 20 December 2026 for the six lessons added in November, and to say that sign-in is email and password only.
 
 | File | What it is |
 | --- | --- |
@@ -20,7 +20,7 @@ Everything for the App Store listing that can be written before the Apple Develo
 | Subtitle | 29 | 30 |
 | Keywords (comma-joined) | 98 | 100 |
 | Promotional text | 152 | 170 |
-| Description | 2,425 | 4,000 |
+| Description | 2,935 | 4,000 |
 | Review notes | 3,826 | 4,000 |
 
 ## On the day the Apple account exists
