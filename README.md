@@ -2,7 +2,7 @@
 
 The standalone mobile foundation for The LINK Project.
 
-This repository is intentionally separate from the LINK website. It shares the same Clerk user accounts, branding, About page, and Contact page, but it owns its mobile code, API, MongoDB data, and future learning experiences.
+This repository is intentionally separate from the LINK website. It shares the same Clerk user accounts, branding, About page, and Contact page, but it owns its mobile code, API, MongoDB data, and future learning experiences. Finished lessons are the one thing kept in common: the website reads and writes the `progress` collection here, so a lesson done on either shows on both.
 
 Lessons, exercises and speaking practice are built here from scratch for migrant workers in Singapore. Nothing is copied from the website's lesson models.
 

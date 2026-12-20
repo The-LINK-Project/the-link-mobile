@@ -2,9 +2,12 @@
  * Finished lessons, one document per learner.
  *
  * The phone records learning and works without a connection. This copy exists
- * so that a lost or replaced phone does not cost a learner their place. It holds
- * only what was finished and how well: no answers, no recordings, no transcript,
- * and not the half-finished run, which stays on the phone.
+ * so that a lost or replaced phone does not cost a learner their place, and so
+ * that the website shows the same lessons finished: its server reads and writes
+ * these same documents, so a change to them, or to how they are saved, has to be
+ * made there too (docs/ARCHITECTURE.md). It holds only what was finished and how
+ * well: no answers, no recordings, no transcript, and not the half-finished run,
+ * which stays on the phone.
  *
  * The merge never takes anything away. A lesson finished anywhere is finished,
  * and the best result stands, so two phones can write in any order and end up
