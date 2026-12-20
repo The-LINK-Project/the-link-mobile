@@ -34,7 +34,7 @@ python3 -m venv /tmp/imgenv && /tmp/imgenv/bin/pip install pillow
 
 ## Taking the real captures
 
-This needs Xcode with the iOS Simulator; the Mac does not have it yet.
+This needs Xcode with the iOS Simulator. Xcode 27.3 and the iOS 27.3 Simulator runtime were installed on 20 December 2026. A Release build made with Xcode 27 does not launch on iOS 27 unless `expo-build-properties` sets `"ios": { "enableSceneSupport": true }`; the captures were taken with that one setting added locally. EAS store builds currently use Xcode 26.6, which does not need it.
 
 1. **Build a release build for the Simulator**, so there is no dev-client tools button. Either run `npx expo run:ios --configuration Release` from `apps/mobile`, or add an EAS profile with `"ios": { "simulator": true }`, run `eas build -p ios --profile <it>`, and drag the `.app` onto the Simulator. Point it at the dev API and dev Clerk instance, as the Play captures were.
 2. **Boot the right simulators.** iPhone 17 Pro Max (or 16 Pro Max) gives 1320 × 2868. iPad Pro 13-inch (M5 or M4) gives 2064 × 2752. Set Appearance to Light.
@@ -66,4 +66,10 @@ The same screens as the Play listing, in the same order. The file name is what `
 | 7 | See your *progress* | `screen-complete.png` | The "Exercises done!" summary after *Taking the MRT*: "Right the first time 8 of 8", the words practised, "Now you can say", and the Practise speaking button. |
 | 8 | The app speaks *your language* | `screen-language-ta.png` | The "What is your language?" picker with Tamil selected. |
 
-For the iPad, take the same eight screens on the iPad simulator. **Check the iPad layout first.** The app has only been looked at on an Android tablet emulator. If a screen looks stretched or broken on iPad, fix it or ship iPhone-only for the first release (`supportsTablet: false`) before taking screenshots. Apple rejects iPad screenshots that show a blown-up phone layout.
+For the iPad, take the same eight screens on the iPad simulator, in portrait. The iPad layout was checked on 20 December 2026 and ships as it is (see REVIEW-NOTES.md). `generate.py` paints over the window-resize handle that iPadOS draws in the bottom-right corner of every capture.
+
+## The current set
+
+`captures/iphone/` (iPhone 17 Pro Max) and `captures/ipad/` (iPad Pro 13-inch M5) were taken on the iOS 27.3 Simulator on 20 December 2026, from `main` at d562e98, against the development API and Clerk instance. `upload/iphone-69/` and `upload/ipad-13/` are built from them.
+
+**Retake `screen-language-ta.png` (both devices) once Burmese text is no longer clipped at the top.** The Burmese row in the language list is cut off by a fixed line height (`apps/mobile/src/components/ui/Text.tsx`). Then run `generate.py` again.

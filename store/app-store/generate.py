@@ -147,6 +147,15 @@ def ipad(capture, width, draft):
                 f'style="height:{height}px;width:{cap_w}px;margin:0 auto;box-shadow:0 0 0 2px #e4e4e4;">')
     else:
         body = f'<img class="capture" src="file://{capture}" style="width:{inner}px;height:{height}px;">'
+        # iPadOS draws a window-resize handle in the bottom-right corner (the
+        # last 56 px of a 2064x2752 capture) and the Simulator keeps it. It is
+        # system chrome, not the app, so paint over it with the screen's colour.
+        with Image.open(capture) as im:
+            cw, ch = im.size
+            r, g, b = im.convert("RGB").getpixel((cw - 130, ch - 5))
+        patch = round(64 * inner / cw)
+        body += (f'<div style="position:absolute;right:0;bottom:0;width:{patch}px;'
+                 f'height:{patch}px;background:rgb({r},{g},{b})"></div>')
     return f"""
 <div class="device" style="width:{width}px;padding:{bezel}px;border-radius:{radius}px;">
   <div style="position:absolute;left:50%;top:{(bezel - camera) // 2}px;width:{camera}px;height:{camera}px;margin-left:-{camera // 2}px;border-radius:50%;background:#050505"></div>

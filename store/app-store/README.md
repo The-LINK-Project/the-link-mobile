@@ -10,6 +10,7 @@ Everything for the App Store listing that can be written before the Apple Develo
 | `APP-PRIVACY.md` | Answers for the App Privacy questionnaire with the code behind each, plus input for the iOS privacy manifest. |
 | `SCREENSHOTS.md` | Apple's screenshot sizes, and how to take the iOS captures. |
 | `generate.py`, `assets/` | Screenshot generator for iPhone 6.9" and iPad 13", adapted from the Play listing's. |
+| `captures/`, `upload/` | Real iOS Simulator captures (iPhone 6.9", iPad 13") and the framed screenshots built from them. `upload/` is what goes to App Store Connect. |
 | `draft/` | Draft screenshots built from the Android captures. Layout check only: **never upload them.** |
 
 ## Current counts (`python3 check.py`)
