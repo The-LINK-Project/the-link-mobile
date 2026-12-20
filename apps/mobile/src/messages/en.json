@@ -98,7 +98,7 @@
     "privacy": {
       "accountTitle": "Your LINK account",
       "accountBody": "Clerk keeps your sign-in details safe. The app keeps your account ID, email, username, name and photo link in its own database. It does not keep your password.",
-      "sharedTitle": "One account, separate app data",
+      "sharedTitle": "One account for the app and the website",
       "sharedBody": "Your login and profile are the same as on the LINK website. Lessons you finish in the app or on the website show in both.",
       "learningTitle": "Your learning data",
       "learningBody": "The app keeps your first-language choice and lesson progress. The LINK Project does not keep exercise answers or voice recordings. An unfinished speaking practice can stay on this phone for one day. The server does not keep its transcript.",

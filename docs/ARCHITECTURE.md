@@ -14,7 +14,7 @@ Mobile-owned:
 
 - Expo source code and native builds
 - Express API and deployment
-- `link_mobile` MongoDB database, where the website may touch `progress` only
+- `link_mobile` MongoDB database, where the website may write to `progress` only
 - Future lessons, games, activities, and schemas
 
 Website-owned:
@@ -137,6 +137,8 @@ The two repositories share no code, so these have to be kept in step by hand:
 - **A phone will be sent lessons it does not have.** The website has one the app does not (`ai-basics`), and an installed app can be older than the server's newest lesson. The app keeps such a record and sends it back, and shows nothing for it.
 - A half-finished lesson or talk is not shared. It stays on the device it was started on.
 - The phone syncs when it is opened, when it comes back from the background, and after each finished lesson or talk. The website does the same for a page load and for a return to its tab.
+- Each product records deletions in its own database. The website also looks for the tombstone here before and after it saves, so a deletion started in the app holds from that moment. Either product's webhook removes the `progress` document.
+- The website's Atlas user needs to read and write `link_mobile`. Without that its lessons still work, but nothing is shared, and Clerk keeps retrying its account deletions.
 - A person who only uses the website has a `progress` document and no `users` document. Count mobile members by `users`.
 
 The website's progress from before this, in its own database, was merged in by `scripts/merge-old-progress.ts` in that repository.

@@ -98,7 +98,7 @@
     "privacy": {
       "accountTitle": "Ang iyong LINK account",
       "accountBody": "Iniingatan ng Clerk ang iyong sign-in details. Itinatago ng app ang iyong account ID, email, username, pangalan, at link ng larawan sa sarili nitong database. Hindi nito itinatago ang iyong password.",
-      "sharedTitle": "Isang account, hiwalay na data ng app",
+      "sharedTitle": "Isang account para sa app at website",
       "sharedBody": "Pareho ang iyong login at profile sa LINK website. Makikita sa app at sa website ang mga araling natapos mo sa alinman sa dalawa.",
       "learningTitle": "Ang iyong learning data",
       "learningBody": "Itinatago ng app ang pinili mong unang wika at ang iyong progreso sa mga aralin. Hindi itinatago ng The LINK Project ang mga sagot sa ehersisyo o voice recording. Maaaring manatili sa teleponong ito nang isang araw ang hindi natapos na speaking practice. Hindi itinatago ng server ang transcript nito.",
