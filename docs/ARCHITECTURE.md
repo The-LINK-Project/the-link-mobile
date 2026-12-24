@@ -8,13 +8,14 @@ Shared:
 
 - Clerk identity and login account
 - LINK name, visual identity, About content, and Contact destination
+- Finished lessons: the `progress` collection in `link_mobile`, which the website reads and writes too (see [Progress shared with the website](#progress-shared-with-the-website))
 
 Mobile-owned:
 
 - Expo source code and native builds
 - Express API and deployment
-- `link_mobile` MongoDB database
-- Future lessons, games, activities, progress, and schemas
+- `link_mobile` MongoDB database, where the website may write to `progress` only
+- Future lessons, games, activities, and schemas
 
 Website-owned:
 
@@ -118,6 +119,29 @@ Expo app ── word + the sentence it was in + language ──▶ POST /v1/tran
 - **A cached translation cannot say who asked for it.** The sentence is hashed into the key and then thrown away, and the learner's id is never part of the record. Two learners holding the same word in the same lesson share one answer. A cache that cannot be read or written never fails the request; it only costs a model call.
 - Translations have their own limit of 30 a minute per learner, on top of the general request limit.
 - `GEMINI_TRANSLATE_MODEL` defaults to the tutor's model list. Without `GEMINI_API_KEY` the route answers 503 and the rest of the API still runs.
+
+## Progress shared with the website
+
+A lesson finished on the website is finished in the app, and the other way round. Both keep finished lessons in one place, the `progress` collection of `link_mobile`, one document per Clerk user ID. The website's server uses its own Atlas credential and talks to the collection directly, not through this API, so neither product needs the other's server to be up.
+
+The two repositories share no code, so these have to be kept in step by hand:
+
+| | Here | Website (`the-link-project`) |
+|---|---|---|
+| Document: `clerkId`, `lessons`, `updatedAt`, `version` | `apps/api/src/progress.ts` | `lib/database/models/learnerProgress.model.ts` |
+| A save only lands on the `version` it was merged from, or reads and merges again | `saveProgress` | `lib/progress/saved.ts` |
+| Merging takes the latest date, the most runs and the best result | `mergeProgress`, and `apps/mobile/src/lib/progress/model.ts` | `lib/progress/model.ts` |
+| What a save may contain | `parseProgress` | `lib/actions/learnerProgress.actions.ts` |
+
+- **A lesson must have the same ID in both products**, and an ID must never be reused for a different lesson.
+- **A phone will be sent lessons it does not have.** The website has one the app does not (`ai-basics`), and an installed app can be older than the server's newest lesson. The app keeps such a record and sends it back, and shows nothing for it.
+- A half-finished lesson or talk is not shared. It stays on the device it was started on.
+- The phone syncs when it is opened, when it comes back from the background, and after each finished lesson or talk. The website does the same for a page load and for a return to its tab.
+- Each product records deletions in its own database. The website also looks for the tombstone here before and after it saves, so a deletion started in the app holds from that moment. Either product's webhook removes the `progress` document.
+- The website's Atlas user needs to read and write `link_mobile`. Without that its lessons still work, but nothing is shared, and Clerk keeps retrying its account deletions.
+- A person who only uses the website has a `progress` document and no `users` document. Count mobile members by `users`.
+
+The website's progress from before this, in its own database, was merged in by `scripts/merge-old-progress.ts` in that repository.
 
 ## Account deletion
 

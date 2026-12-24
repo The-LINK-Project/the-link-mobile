@@ -2,13 +2,15 @@
  * Copies finished lessons to the server and back.
  *
  * The phone is where learning is recorded, and it works with no connection at
- * all. The server copy exists for one reason: a learner who loses their phone,
- * or signs in on another, should not find every lesson marked new. So this runs
- * in the background, never blocks a screen, and says nothing when it fails.
- * The next finished lesson, or the next launch, tries again.
+ * all. The server copy exists for a learner who loses their phone, signs in on
+ * another, or also learns on the website, which keeps its progress in the same
+ * copy: none of them should find a finished lesson marked new. So this runs in
+ * the background, never blocks a screen, and says nothing when it fails. The
+ * next finished lesson, or the next time the app is opened, tries again.
  */
 
 import { useEffect } from "react";
+import { AppState } from "react-native";
 
 import { api } from "@/lib/api";
 
@@ -58,12 +60,29 @@ export function syncProgress(): Promise<void> {
     return inFlight;
 }
 
-/** Syncs at sign-in and after every finished lesson or talk. */
+/**
+ * Syncs at sign-in, after every finished lesson or talk, and when the learner
+ * comes back to the app: one left open in the background all day would otherwise
+ * not show the lesson done on a laptop in the meantime.
+ */
 export function useProgressSync(userId: string | null | undefined) {
     useEffect(() => {
         if (!userId) return;
         setProgressListener(() => void syncProgress());
+        // Only a return from the background counts. iOS also reports "active"
+        // after a permission question or a glance at the notifications.
+        let away = AppState.currentState === "background";
+        const appState = AppState.addEventListener("change", (next) => {
+            if (next === "background") away = true;
+            else if (next === "active" && away) {
+                away = false;
+                void syncProgress();
+            }
+        });
         void syncProgress();
-        return () => setProgressListener(null);
+        return () => {
+            setProgressListener(null);
+            appState.remove();
+        };
     }, [userId]);
 }

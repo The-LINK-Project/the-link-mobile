@@ -98,8 +98,8 @@
     "privacy": {
       "accountTitle": "Akun LINK Anda",
       "accountBody": "Clerk menjaga data masuk Anda dengan aman. Aplikasi menyimpan ID akun, email, nama pengguna, nama, dan tautan foto Anda di basis datanya sendiri. Aplikasi tidak menyimpan kata sandi Anda.",
-      "sharedTitle": "Satu akun, data aplikasi terpisah",
-      "sharedBody": "Login dan profil Anda sama dengan di situs web LINK. Data dari aplikasi ini disimpan terpisah.",
+      "sharedTitle": "Satu akun untuk aplikasi dan situs web",
+      "sharedBody": "Login dan profil Anda sama dengan di situs web LINK. Pelajaran yang Anda selesaikan di aplikasi atau situs web muncul di keduanya.",
       "learningTitle": "Data belajar Anda",
       "learningBody": "Aplikasi menyimpan pilihan bahasa pertama dan perkembangan pelajaran Anda. The LINK Project tidak menyimpan jawaban latihan atau rekaman suara. Latihan berbicara yang belum selesai dapat tersimpan di ponsel ini selama satu hari. Server tidak menyimpan transkripnya.",
       "aiTitle": "AI untuk terjemahan dan latihan berbicara",

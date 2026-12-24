@@ -1,9 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { act, renderHook, waitFor } from "@testing-library/react-native";
+import { AppState, type AppStateStatus } from "react-native";
 
 import { api } from "@/lib/api";
 
 import { completeLesson, getProgressData, loadProgress, unloadProgress } from "../store";
-import { syncProgress } from "../sync";
+import { syncProgress, useProgressSync } from "../sync";
 
 jest.mock("@/lib/api", () => ({
     api: { progress: jest.fn(), saveProgress: jest.fn() },
@@ -140,5 +142,65 @@ describe("a phone whose clock runs fast", () => {
         expect(getProgressData().progress.lessons["mrt-basics"].completedAt).toBe(
             "2026-10-25T04:00:00.000Z",
         );
+    });
+});
+
+// The website keeps its finished lessons in the same copy, so the phone has to
+// look again when the learner comes back to it from a laptop.
+describe("an app left open while the learner uses the website", () => {
+    let change: (next: AppStateStatus) => void;
+    const remove = jest.fn();
+
+    beforeEach(async () => {
+        unloadProgress();
+        remove.mockReset();
+        jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
+            change = listener as typeof change;
+            return { remove } as unknown as ReturnType<typeof AppState.addEventListener>;
+        });
+        await loadProgress("user_a");
+        progress.mockResolvedValue({ progress: { lessons: {} } });
+    });
+
+    afterEach(() => jest.restoreAllMocks());
+
+    it("shows the website's lesson when they come back to the app", async () => {
+        const hook = await renderHook(() => useProgressSync("user_a"));
+        await waitFor(() => expect(progress).toHaveBeenCalledTimes(1));
+        expect(getProgressData().progress.lessons).toEqual({});
+
+        progress.mockResolvedValue({ progress: A_LESSON });
+        await act(async () => change("background"));
+        expect(progress).toHaveBeenCalledTimes(1);
+        await act(async () => change("active"));
+        await waitFor(() => expect(getProgressData().progress).toEqual(A_LESSON));
+        expect(progress).toHaveBeenCalledTimes(2);
+        // The server knew it all already.
+        expect(saveProgress).not.toHaveBeenCalled();
+
+        await hook.unmount();
+        expect(remove).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not ask again after a permission question, which never left the app", async () => {
+        await renderHook(() => useProgressSync("user_a"));
+        await waitFor(() => expect(progress).toHaveBeenCalledTimes(1));
+        await act(async () => {
+            change("inactive");
+            change("active");
+        });
+        expect(progress).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps a lesson this version of the app does not have", async () => {
+        // The website has lessons the app does not, and an older app has fewer still.
+        const webOnly = { lessons: { "ai-basics": A_LESSON.lessons["hawker-food"] } };
+        progress.mockResolvedValue({ progress: webOnly });
+        completeLesson("mrt-basics", { firstTryCorrect: 7, total: 9 });
+
+        await syncProgress();
+
+        const sent = saveProgress.mock.calls[0][0] as typeof webOnly;
+        expect(sent.lessons["ai-basics"]).toEqual(webOnly.lessons["ai-basics"]);
     });
 });

@@ -2,7 +2,7 @@
 
 The standalone mobile foundation for The LINK Project.
 
-This repository is intentionally separate from the LINK website. It shares the same Clerk user accounts, branding, About page, and Contact page, but it owns its mobile code, API, MongoDB data, and future learning experiences.
+This repository is intentionally separate from the LINK website. It shares the same Clerk user accounts, branding, About page, and Contact page, but it owns its mobile code, API, MongoDB data, and future learning experiences. Finished lessons are the one thing kept in common: the website reads and writes the `progress` collection here, so a lesson done on either shows on both.
 
 Lessons, exercises and speaking practice are built here from scratch for migrant workers in Singapore. Nothing is copied from the website's lesson models.
 
@@ -226,7 +226,7 @@ The website's Vercel project is not needed to develop or deploy this repository.
 
 The API is an independently linked Vercel Express project. Production Expo builds use EAS environment variables and the production Clerk publishable key. Server secrets are configured in Vercel, never committed.
 
-The Clerk Dashboard must retain two separate webhook endpoints: the existing website webhook and the mobile API webhook. Both receive `user.deleted`; each backend removes only the data it owns.
+The Clerk Dashboard must retain two separate webhook endpoints: the existing website webhook and the mobile API webhook. Both receive `user.deleted`; each backend removes the data it owns, and both remove the shared `progress` document.
 
 The production Clerk instance must have **Native API** enabled (Configure → Native applications). Without it, every request from a production build fails with `native_api_disabled` and the app shows its "Sign-in service unavailable" screen. See [docs/SETUP-HISTORY.md](docs/SETUP-HISTORY.md#native-api-on-the-production-instance).
 
