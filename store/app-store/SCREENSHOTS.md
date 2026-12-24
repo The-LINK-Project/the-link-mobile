@@ -72,4 +72,4 @@ For the iPad, take the same eight screens on the iPad simulator, in portrait. Th
 
 `captures/iphone/` (iPhone 17 Pro Max) and `captures/ipad/` (iPad Pro 13-inch M5) were taken on the iOS 27.3 Simulator on 20 December 2026, from `main` at d562e98, against the development API and Clerk instance. `upload/iphone-69/` and `upload/ipad-13/` are built from them.
 
-**Retake `screen-language-ta.png` (both devices) once Burmese text is no longer clipped at the top.** The Burmese row in the language list is cut off by a fixed line height (`apps/mobile/src/components/ui/Text.tsx`). Then run `generate.py` again.
+`screen-language-ta.png` was retaken on both devices on 24 December 2026, on a build with the text fix from [PR #15](https://github.com/The-LINK-Project/the-link-mobile/pull/15). Merge that PR before building for the App Store, or the app will not match the screenshot.
