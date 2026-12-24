@@ -22,11 +22,34 @@ import type { TranslationLanguage } from "@/lib/firstLanguage/languages";
 import type { WordTranslation } from "./lookup";
 
 /** An expression the lessons teach: a multi-word term, or a whole sentence. */
-type Expression = { text: string; words: string[]; meaning: Localized };
+type Expression = { text: string; words: string[]; meaning: Localized; lesson: string };
+
+type Term = { meaning: Localized; lesson: string };
+
+/**
+ * Taught words that everyday English also uses for something else.
+ *
+ * The bus lesson teaches "right" as the opposite of left, but "Find the right
+ * platform" is not about a side, "break it" is not a rest, and "level three" is
+ * not flat. The lesson's meaning only answers for these where the lesson itself
+ * taught it: the word on its own, or a sentence with one of that lesson's
+ * phrases in it. Anywhere else the whole sentence goes to the server, which can
+ * tell which meaning it is. Add to this list when a lesson teaches such a word.
+ */
+const SEVERAL_MEANINGS = new Set([
+    "right",
+    "left",
+    "straight",
+    "break",
+    "rest",
+    "level",
+    "load",
+    "iron",
+]);
 
 type Glossary = {
     /** Lower-cased single words to what the lesson says they mean. */
-    terms: Map<string, Localized>;
+    terms: Map<string, Term>;
     expressions: Expression[];
 };
 
@@ -48,22 +71,22 @@ function wordsOf(text: string): string[] {
 }
 
 function build(): Glossary {
-    const terms = new Map<string, Localized>();
+    const terms = new Map<string, Term>();
     const expressions: Expression[] = [];
-    const add = (text: string, meaning: Localized) => {
+    const add = (text: string, meaning: Localized, lesson: string) => {
         const words = wordsOf(text);
         if (words.length === 0) return;
         if (words.length === 1) {
             // First lesson to teach a word wins. The catalogue is ordered the
             // way a learner takes it, so that is the meaning they met first.
-            if (!terms.has(words[0])) terms.set(words[0], meaning);
+            if (!terms.has(words[0])) terms.set(words[0], { meaning, lesson });
             return;
         }
-        expressions.push({ text, words, meaning });
+        expressions.push({ text, words, meaning, lesson });
     };
     for (const lesson of listLessons()) {
-        for (const item of lesson.vocab) add(item.term, item.meaning);
-        for (const phrase of lesson.phrases) add(phrase.text, phrase.meaning);
+        for (const item of lesson.vocab) add(item.term, item.meaning, lesson.id);
+        for (const phrase of lesson.phrases) add(phrase.text, phrase.meaning, lesson.id);
     }
     return { terms, expressions };
 }
@@ -79,20 +102,34 @@ function containsRun(haystack: string[], needle: string[]): boolean {
 }
 
 /**
- * What the lessons say this single word means, or null.
+ * What the lessons say this single word means in this sentence, or null.
  *
  * A trailing "s" is forgiven only when the singular is itself a taught word, so
  * "fares" finds "fare" while "less" is never mistaken for a plural of "les".
  */
-function meaningOf(word: string, language: TranslationLanguage): string | null {
-    const { terms } = index();
+function meaningOf(word: string, context: string, language: TranslationLanguage): string | null {
+    const { terms, expressions } = index();
     const direct = terms.get(word);
     const singular = !direct && word.length > 2 && word.endsWith("s") ? word.slice(0, -1) : null;
-    const meaning = direct ?? (singular ? terms.get(singular) : undefined);
+    const term = direct ?? (singular ? terms.get(singular) : undefined);
+    if (!term) return null;
+    const taught = singular ?? word;
+    if (SEVERAL_MEANINGS.has(taught)) {
+        const sentence = wordsOf(context);
+        const alone = sentence.length === 1;
+        const asTaught = expressions.some(
+            (expression) =>
+                expression.lesson === term.lesson &&
+                expression.words.includes(taught) &&
+                containsRun(sentence, expression.words),
+        );
+        if (!alone && !asTaught) return null;
+    }
+    const { meaning } = term;
     // Never the English fallback: showing a learner English in the place their
     // own language belongs is worse than showing them nothing, because they
     // asked precisely because they could not read the English.
-    if (!meaning || !hasTranslation(meaning, language)) return null;
+    if (!hasTranslation(meaning, language)) return null;
     return localized(meaning, language);
 }
 
@@ -145,7 +182,7 @@ export function lookupGlossary(
     const held = wordsOf(word)[0];
     if (!held) return null;
 
-    const translation = meaningOf(held, language);
+    const translation = meaningOf(held, context, language);
     const phrase = expressionAround(held, context, language);
     if (phrase && !translation) return null;
     if (!translation) return null;

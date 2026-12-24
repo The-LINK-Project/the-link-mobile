@@ -76,7 +76,7 @@ export function ListRow({
                 {title}
             </Text>
             {value ? (
-                <Text variant="caption" numberOfLines={1} style={styles.value}>
+                <Text variant="caption" numberOfLines={2} style={styles.value}>
                     {value}
                 </Text>
             ) : null}
@@ -115,6 +115,6 @@ const styles = StyleSheet.create({
     separator: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
     pressed: { backgroundColor: colors.mutedSurface },
     title: { flex: 1 },
-    value: { flexShrink: 1, maxWidth: "45%" },
+    value: { flexShrink: 1, maxWidth: "45%", textAlign: "right" },
     checkSlot: { width: 20, alignItems: "flex-end" },
 });

@@ -1,6 +1,8 @@
+import { createContext, useContext } from "react";
 import { StyleSheet, Text as RNText, type TextProps } from "react-native";
 
-import { useWordSpans } from "@/components/translate/wordSpans";
+import { plainText, useWordSpans } from "@/components/translate/wordSpans";
+import { isTallScript, naturalLineHeight } from "@/lib/tallScript";
 import { colors, fontSize } from "@/lib/theme";
 
 type Variant =
@@ -34,6 +36,13 @@ const LINE_HEIGHT: Record<Variant, number> = {
     label: 16,
 };
 
+/**
+ * Whether the text this text is nested in is in a tall script. The English
+ * words inside a tutor's Burmese line are a `Text` each, and one of them with a
+ * fixed line height would squash the whole line again.
+ */
+const InsideTallText = createContext(false);
+
 // This is the only place the app draws text, which is what lets a learner hold
 // any English word on any screen: the words are made holdable here, once, and
 // no screen has to know. See `useWordSpans` for when it does nothing at all.
@@ -46,8 +55,15 @@ export function Text({
     children,
     ...rest
 }: Props) {
-    const content = useWordSpans(children, translatable, LINE_HEIGHT[variant]);
-    return (
+    const own = plainText(children);
+    const inside = useContext(InsideTallText);
+    const tall = isTallScript(own) || inside;
+    const content = useWordSpans(
+        children,
+        translatable,
+        tall ? naturalLineHeight(own, styles[variant].fontSize) : LINE_HEIGHT[variant],
+    );
+    const text = (
         <RNText
             // Respect system font scaling but cap it so buttons and badges
             // don't overflow at the largest accessibility sizes
@@ -59,16 +75,20 @@ export function Text({
                 color ? { color } : null,
                 center ? styles.center : null,
                 style,
+                // Last, so that it also undoes a line height from `style`.
+                tall ? styles.tall : null,
             ]}
         >
             {content}
         </RNText>
     );
+    return tall && !inside ? <InsideTallText value={true}>{text}</InsideTallText> : text;
 }
 
 const styles = StyleSheet.create({
     base: { color: colors.foreground },
     center: { textAlign: "center" },
+    tall: { lineHeight: undefined },
     display: {
         fontSize: fontSize.display,
         fontWeight: "800",

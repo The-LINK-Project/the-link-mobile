@@ -190,6 +190,8 @@ export default function SignUpScreen() {
                                     label={t("firstName")}
                                     value={firstName}
                                     onChangeText={setFirstName}
+                                    autoCorrect={false}
+                                    spellCheck={false}
                                     autoComplete="given-name"
                                     textContentType="givenName"
                                 />
@@ -199,6 +201,8 @@ export default function SignUpScreen() {
                                     label={t("lastName")}
                                     value={lastName}
                                     onChangeText={setLastName}
+                                    autoCorrect={false}
+                                    spellCheck={false}
                                     autoComplete="family-name"
                                     textContentType="familyName"
                                 />
@@ -224,6 +228,8 @@ export default function SignUpScreen() {
                                 value={email}
                                 onChangeText={setEmail}
                                 autoCapitalize="none"
+                                autoCorrect={false}
+                                spellCheck={false}
                                 autoComplete="email"
                                 keyboardType="email-address"
                                 textContentType="emailAddress"
