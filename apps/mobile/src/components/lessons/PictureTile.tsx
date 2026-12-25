@@ -9,12 +9,6 @@ import type { TileState } from "./Tile";
 
 /**
  * A picture the learner can choose.
- *
- * The only place the lesson domain's picture keys become something drawable.
- * Swapping these icons for illustrations later changes this map and nothing
- * else — which matters, because Duolingo's own guidance on this exercise is
- * that the art carries the meaning: a picture that can be misread produces a
- * wrong answer that is not the learner's fault.
  */
 type Props = {
     picture: PictureKey;
@@ -24,11 +18,7 @@ type Props = {
     /**
      * Position in the row, read aloud instead of the word.
      *
-     * Naming the picture would hand a screen-reader user the answer. Naming the
-     * position keeps the tiles navigable without solving the exercise for them,
-     * but it does leave this the one exercise a blind learner cannot complete.
-     * The real fix is substituting a text exercise when a screen reader is
-     * running, which needs a product decision rather than a label.
+     * Naming the picture would hand a screen-reader user the answer.
      */
     position: string;
 };

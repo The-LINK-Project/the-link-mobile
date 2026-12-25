@@ -14,6 +14,7 @@
  * shared rather than asked twice.
  */
 
+import { abortError, isAbortError, untilAborted } from "@/lib/abort";
 import { ApiError, api } from "@/lib/api";
 import type { TranslationLanguage } from "@/lib/firstLanguage/languages";
 
@@ -43,22 +44,6 @@ export class TranslationError extends Error {
         super(message ?? (reason === "offline" ? "No connection" : "Could not translate"));
         this.name = "TranslationError";
     }
-}
-
-/**
- * The shape the platform uses for a cancelled operation.
- *
- * A caller who let go of the word, or moved to another one, gets this rather
- * than a TranslationError: nothing went wrong, and nothing should be shown.
- */
-function abortError(): Error {
-    const error = new Error("Aborted");
-    error.name = "AbortError";
-    return error;
-}
-
-function isAbortError(error: unknown): boolean {
-    return (error as { name?: string })?.name === "AbortError";
 }
 
 type Pending = {
@@ -143,17 +128,6 @@ function release(key: string, entry: Pending) {
     entry.controller.abort();
 }
 
-/** Resolves with the promise, or rejects the moment this caller gives up. */
-function untilAborted<T>(promise: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
-    if (!signal) return promise;
-    if (signal.aborted) return Promise.reject(abortError());
-    return new Promise<T>((resolve, reject) => {
-        const onAbort = () => reject(abortError());
-        signal.addEventListener("abort", onAbort);
-        promise.then(resolve, reject).finally(() => signal.removeEventListener("abort", onAbort));
-    });
-}
-
 /**
  * A context the server will accept.
  *
@@ -169,6 +143,11 @@ export function fitContext(word: string, context: string): string {
     return at < 0 ? "" : sentenceAround(context, at, at + word.trim().length);
 }
 
+/**
+ * The word's meaning, or a TranslationError. A caller who let go of the word, or
+ * moved to another one, gets an AbortError instead: nothing went wrong, and
+ * nothing should be shown.
+ */
 export async function lookupTranslation(input: {
     word: string;
     context: string;

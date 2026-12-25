@@ -214,15 +214,6 @@ function collection(db: Db) {
     return db.collection<TranslationRecord>("translations");
 }
 
-async function readCache(db: Db, key: string): Promise<TranslationRecord | null> {
-    try {
-        return await collection(db).findOne({ _id: key });
-    } catch (error) {
-        console.warn("Translation cache could not be read", { message: (error as Error).message });
-        return null;
-    }
-}
-
 async function writeCache(db: Db, key: string, request: TranslationRequest, value: Translation) {
     // Only what another learner holding the same word needs. The sentence is in
     // the key and nowhere else, and whose finger it was is never known here.
@@ -245,9 +236,15 @@ export async function cachedTranslation(
     db: Db,
     request: TranslationRequest,
 ): Promise<Translation | null> {
-    const cached = await readCache(db, translationKey(request));
-    if (!cached) return null;
-    return { word: request.word, translation: cached.translation, phrase: cached.phrase ?? null };
+    try {
+        const cached = await collection(db).findOne({ _id: translationKey(request) });
+        if (!cached) return null;
+        const { translation, phrase } = cached;
+        return { word: request.word, translation, phrase: phrase ?? null };
+    } catch (error) {
+        console.warn("Translation cache could not be read", { message: (error as Error).message });
+        return null;
+    }
 }
 
 /**

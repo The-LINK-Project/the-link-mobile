@@ -26,16 +26,6 @@ export const LOCALES = ["en", "bn", "ta", "hi", "bu", "fi", "in"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
 
-export const LOCALE_LABELS: Record<Locale, string> = {
-    en: "English",
-    bn: "বাংলা",
-    ta: "தமிழ்",
-    hi: "हिन्दी",
-    bu: "မြန်မာ",
-    fi: "Filipino",
-    in: "Bahasa Indonesia",
-};
-
 const STORAGE_KEY = "link.locale";
 
 const i18n = new I18n({ en, bn, ta, hi, bu, fi, in: id });

@@ -5,15 +5,12 @@ import { colors, radius, spacing } from "@/lib/theme";
 
 import { Text } from "./Text";
 
-type Tone = "neutral" | "success" | "warning" | "danger" | "primary" | "accent";
+type Tone = "neutral" | "success" | "warning";
 
 const TONES: Record<Tone, { bg: string; fg: string }> = {
     neutral: { bg: colors.mutedSurface, fg: colors.foreground },
     success: { bg: colors.successSoft, fg: colors.success },
     warning: { bg: colors.warningSoft, fg: colors.warning },
-    danger: { bg: colors.destructiveSoft, fg: colors.destructive },
-    primary: { bg: colors.primarySoft, fg: colors.onPrimary },
-    accent: { bg: colors.accentSoft, fg: "#0e6b7b" },
 };
 
 type Props = {

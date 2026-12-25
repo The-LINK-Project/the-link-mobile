@@ -34,7 +34,7 @@ export function SpeakingSummary({ lesson, goals, onDone, onAgain, onBack }: Prop
     return (
         <View style={styles.container}>
             <LessonHeading lesson={lesson} title={l("summaryTitle")} fraction={1} done>
-                <LessonStages learn="done" speak="done" size="lg" />
+                <LessonStages learn="done" speak="done" />
                 <Text variant="caption">
                     {t("summaryCount", {
                         said: goals.filter((goal) => goal.result === "said").length,

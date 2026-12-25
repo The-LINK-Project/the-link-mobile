@@ -126,6 +126,5 @@ const styles = StyleSheet.create({
         backgroundColor: colors.accent,
     },
     pressed: { opacity: 0.8 },
-    disabled: { opacity: 0.5 },
     choices: { gap: spacing.md },
 });
