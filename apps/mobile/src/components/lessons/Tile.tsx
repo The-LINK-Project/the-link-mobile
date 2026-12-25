@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 
 import { Text } from "@/components/ui";
+import { spokenLabel } from "@/lib/spokenLabel";
 import { colors, fontSize, radius, spacing, TOUCH_TARGET } from "@/lib/theme";
 
 /**
@@ -47,7 +48,7 @@ export function Tile({
     return (
         <Pressable
             accessibilityRole="button"
-            accessibilityLabel={caption ? `${label}. ${caption}` : label}
+            accessibilityLabel={spokenLabel(label, caption)}
             accessibilityHint={accessibilityHint}
             accessibilityState={{ disabled: !!inert, selected: state === "selected" }}
             disabled={inert}

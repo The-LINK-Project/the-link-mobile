@@ -208,8 +208,12 @@ function SpeakingFlow({
                 />
             </ScrollView>
             {/* Pinned, like every other way forward in a lesson: on a small
-                phone the button used to sit below the privacy notes, out of sight. */}
+                phone the button used to sit below the privacy notes, out of sight.
+                Where the voice goes is said here too, right above the button that
+                agrees to it, because on that same phone the note could then be
+                the thing out of sight. */}
             <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.lg }]}>
+                <Text variant="caption">{t("privacy")}</Text>
                 <WithBack onBack={stepBefore}>
                     <Button
                         title={t("start")}
@@ -554,6 +558,7 @@ const styles = StyleSheet.create({
     intro: { flexGrow: 1, padding: spacing.lg, paddingTop: 0 },
     error: { gap: spacing.sm, alignItems: "center" },
     footer: {
+        gap: spacing.md,
         padding: spacing.lg,
         borderTopWidth: 1,
         borderTopColor: colors.hairline,

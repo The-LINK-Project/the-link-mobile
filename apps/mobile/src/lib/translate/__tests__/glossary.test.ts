@@ -1,5 +1,8 @@
 import { TRANSLATION_LANGUAGES } from "@/lib/firstLanguage/languages";
+import { busDirections } from "@/lib/lessons/data/bus-directions";
+import { constructionScience } from "@/lib/lessons/data/construction-science";
 import { mrtBasics } from "@/lib/lessons/data/mrt-basics";
+import { workSafety } from "@/lib/lessons/data/work-safety";
 import { localized } from "@/lib/lessons/localized";
 import type { Lesson } from "@/lib/lessons/types";
 
@@ -165,4 +168,32 @@ it("never answers with the English fallback", () => {
     resetGlossaryForTests();
 
     expect(lookupGlossary("gantry", "Tap at the gantry.", "bn")).toBeNull();
+});
+
+describe("a taught word that also means something else", () => {
+    beforeEach(() => {
+        mockContent.lessons = [mrtBasics, busDirections, workSafety, constructionScience];
+        resetGlossaryForTests();
+    });
+
+    it("answers with the lesson's meaning where the lesson taught it", () => {
+        const right = busDirections.vocab.find((item) => item.term === "right")!;
+        expect(lookupGlossary("right", "right", "ta")?.translation).toBe(right.meaning.ta);
+
+        const phrase = busDirections.phrases.find((item) => /\b(left|right)\b/.test(item.text))!;
+        const word = /\b(left|right)\b/.exec(phrase.text)![0];
+        expect(lookupGlossary(word, phrase.text, "ta")?.translation).toBe(
+            busDirections.vocab.find((item) => item.term === word)!.meaning.ta,
+        );
+    });
+
+    it.each([
+        ["right", "Find the right platform, top up your card, and get off at the right stop."],
+        ["right", "You got everything right the first time."],
+        ["break", "It is better to ask than to break it."],
+        ["level", "Bring the long pipes to level three, then check the ties."],
+        ["load", "We could not load your account."],
+    ])("leaves %s to the server in: %s", (word, sentence) => {
+        expect(lookupGlossary(word, sentence, "ta")).toBeNull();
+    });
 });

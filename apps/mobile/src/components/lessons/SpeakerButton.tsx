@@ -1,9 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { Text } from "@/components/ui";
 import { useFirstLanguageInterface } from "@/lib/firstLanguage/interfaceCopy";
-import { colors, radius, spacing, TOUCH_TARGET } from "@/lib/theme";
+import { colors, radius, SHORT_SCREEN, spacing, TOUCH_TARGET } from "@/lib/theme";
 
 /**
  * Play button for listening exercises, with an optional slow replay.
@@ -21,10 +21,17 @@ type Props = {
     /** True once a normal-speed playback has finished. Enables the slow button. */
     hasPlayed: boolean;
     disabled?: boolean;
+    /**
+     * What to do with the circle, for a learner who has never used an app like
+     * this. It stands in the space kept for the slow button until that button
+     * is there, so nothing moves when the one replaces the other.
+     */
+    hint?: string;
 };
 
-export function SpeakerButton({ onPlay, onPlaySlow, speaking, hasPlayed, disabled }: Props) {
+export function SpeakerButton({ onPlay, onPlaySlow, speaking, hasPlayed, disabled, hint }: Props) {
     const t = useFirstLanguageInterface("lessons");
+    const short = useWindowDimensions().height < SHORT_SCREEN;
     const slowDisabled = disabled || !hasPlayed;
 
     return (
@@ -37,6 +44,7 @@ export function SpeakerButton({ onPlay, onPlaySlow, speaking, hasPlayed, disable
                 onPress={onPlay}
                 style={({ pressed }) => [
                     styles.primary,
+                    short ? styles.primaryShort : null,
                     pressed && !disabled ? styles.pressed : null,
                     disabled ? styles.disabledButton : null,
                 ]}
@@ -48,27 +56,36 @@ export function SpeakerButton({ onPlay, onPlaySlow, speaking, hasPlayed, disable
                 )}
             </Pressable>
 
-            <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t("playSlow")}
-                accessibilityState={{ disabled: slowDisabled }}
-                // Hidden from assistive tech until it can do something.
-                accessibilityElementsHidden={!hasPlayed}
-                importantForAccessibility={hasPlayed ? "auto" : "no-hide-descendants"}
-                disabled={slowDisabled}
-                onPress={onPlaySlow}
-                style={({ pressed }) => [
-                    styles.secondary,
-                    !hasPlayed ? styles.hidden : null,
-                    pressed && !slowDisabled ? styles.pressed : null,
-                    disabled ? styles.disabledButton : null,
-                ]}
-            >
-                <Ionicons name="play-outline" size={20} color={colors.accent} />
-                <Text variant="caption" color={colors.accent}>
-                    {t("playSlow")}
-                </Text>
-            </Pressable>
+            <View style={styles.slot}>
+                <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("playSlow")}
+                    accessibilityState={{ disabled: slowDisabled }}
+                    // Hidden from assistive tech until it can do something.
+                    accessibilityElementsHidden={!hasPlayed}
+                    importantForAccessibility={hasPlayed ? "auto" : "no-hide-descendants"}
+                    disabled={slowDisabled}
+                    onPress={onPlaySlow}
+                    style={({ pressed }) => [
+                        styles.secondary,
+                        !hasPlayed ? styles.hidden : null,
+                        pressed && !slowDisabled ? styles.pressed : null,
+                        disabled ? styles.disabledButton : null,
+                    ]}
+                >
+                    <Ionicons name="play-outline" size={20} color={colors.accent} />
+                    <Text variant="caption" color={colors.accent}>
+                        {t("playSlow")}
+                    </Text>
+                </Pressable>
+                {hint && !hasPlayed ? (
+                    <View style={styles.hint} pointerEvents="box-none">
+                        <Text variant="caption" center>
+                            {hint}
+                        </Text>
+                    </View>
+                ) : null}
+            </View>
         </View>
     );
 }
@@ -86,6 +103,16 @@ const styles = StyleSheet.create({
         backgroundColor: colors.accent,
         borderBottomWidth: EDGE,
         borderColor: colors.primaryDark,
+    },
+    primaryShort: { width: 72, height: 72 },
+    slot: { alignSelf: "stretch", alignItems: "center" },
+    hint: {
+        position: "absolute",
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        justifyContent: "center",
     },
     secondary: {
         minHeight: TOUCH_TARGET,

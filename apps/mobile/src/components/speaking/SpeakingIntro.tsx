@@ -13,6 +13,7 @@ import {
     type TranslationLanguage,
 } from "@/lib/firstLanguage/languages";
 import type { Lesson } from "@/lib/lessons/types";
+import { spokenLabel } from "@/lib/spokenLabel";
 import { colors, radius, spacing } from "@/lib/theme";
 
 type Props = {
@@ -47,7 +48,7 @@ export function SpeakingIntro({ lesson, targets, language, onLanguageChange, mic
                     <ListRow
                         title={languageLabel}
                         value={languageEnglish === languageLabel ? undefined : languageEnglish}
-                        accessibilityLabel={`${t("language")}. ${languageLabel}`}
+                        accessibilityLabel={spokenLabel(t("language"), languageLabel)}
                         trailing="expand"
                         accessibilityState={{ expanded: languageOpen }}
                         last={!languageOpen}
@@ -82,7 +83,6 @@ export function SpeakingIntro({ lesson, targets, language, onLanguageChange, mic
             </View>
 
             <View style={styles.notes}>
-                <Text variant="caption">{t("privacy")}</Text>
                 <Text variant="caption">{t("data")}</Text>
             </View>
 

@@ -7,6 +7,7 @@ import { useFirstLanguageInterface } from "@/lib/firstLanguage/interfaceCopy";
 import type { Lesson } from "@/lib/lessons/types";
 import type { ContinuePoint } from "@/lib/progress/model";
 import { canPractiseSpeaking } from "@/lib/speaking/context";
+import { spokenLabel } from "@/lib/spokenLabel";
 import { colors, radius, spacing } from "@/lib/theme";
 
 import { Medallion } from "./Medallion";
@@ -53,7 +54,7 @@ export function ContinueCard({
     return (
         <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${t("continueTitle")}. ${localized(lesson.title)}. ${where}`}
+            accessibilityLabel={spokenLabel(t("continueTitle"), localized(lesson.title), where)}
             onPress={onPress}
             style={({ pressed }) => [styles.card, pressed && styles.pressed]}
         >
