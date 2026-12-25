@@ -14,8 +14,6 @@ import { colors, radius, spacing, TOUCH_TARGET } from "@/lib/theme";
 
 import { Medallion, STAGE_COLORS } from "./Medallion";
 
-export { LESSON_ICONS } from "./Medallion";
-
 type Props = {
     lesson: Lesson;
     status: LessonStatus;

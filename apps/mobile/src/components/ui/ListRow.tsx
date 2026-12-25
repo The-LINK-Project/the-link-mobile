@@ -19,7 +19,6 @@ type Props = Omit<PressableProps, "style" | "children"> & {
      */
     trailing?: "chevron" | "check" | "expand" | "none";
     selected?: boolean;
-    tone?: "default" | "destructive";
     /** Hide the separator under the last row of a group */
     last?: boolean;
     /** Indent to line up with the titles of icon rows above (sub-options) */
@@ -36,7 +35,6 @@ export function ListRow({
     icon,
     trailing = "chevron",
     selected = false,
-    tone = "default",
     last = false,
     inset = false,
     disabled,
@@ -44,7 +42,6 @@ export function ListRow({
     accessibilityState,
     ...rest
 }: Props) {
-    const color = tone === "destructive" ? colors.destructive : colors.foreground;
     return (
         <Pressable
             accessibilityRole={accessibilityRole}
@@ -65,14 +62,8 @@ export function ListRow({
                 pressed ? styles.pressed : null,
             ]}
         >
-            {icon ? (
-                <Ionicons
-                    name={icon}
-                    size={22}
-                    color={tone === "destructive" ? color : colors.muted}
-                />
-            ) : null}
-            <Text color={color} style={styles.title} numberOfLines={1}>
+            {icon ? <Ionicons name={icon} size={22} color={colors.muted} /> : null}
+            <Text style={styles.title} numberOfLines={1}>
                 {title}
             </Text>
             {value ? (

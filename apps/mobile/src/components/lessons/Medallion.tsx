@@ -6,7 +6,7 @@ import type { LessonIcon } from "@/lib/lessons/icons";
 import { colors } from "@/lib/theme";
 
 /** One picture per lesson, so a learner can find the lesson without reading. */
-export const LESSON_ICONS: Record<LessonIcon, React.ComponentProps<typeof Ionicons>["name"]> = {
+const LESSON_ICONS: Record<LessonIcon, React.ComponentProps<typeof Ionicons>["name"]> = {
     train: "train",
     clinic: "medkit",
     food: "restaurant",

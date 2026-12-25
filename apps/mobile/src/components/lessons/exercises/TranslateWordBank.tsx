@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 
 import { PromptCard } from "@/components/lessons/PromptCard";
 import { Text } from "@/components/ui";
+import { useFirstLanguageInterface } from "@/lib/firstLanguage/interfaceCopy";
 import { useFirstLanguageLocalized } from "@/lib/lessons/localized";
 import { exercisePicture } from "@/lib/lessons/lookup";
 import type { TranslateWordBankExercise } from "@/lib/lessons/types";
@@ -20,6 +21,7 @@ import type { ExerciseProps } from "./shared";
  */
 export function TranslateWordBank(props: ExerciseProps<TranslateWordBankExercise>) {
     const { exercise, lesson } = props;
+    const t = useFirstLanguageInterface("lessons");
     const localized = useFirstLanguageLocalized();
 
     return (
@@ -28,7 +30,7 @@ export function TranslateWordBank(props: ExerciseProps<TranslateWordBankExercise
                 <Text variant="heading">{localized(exercise.prompt)}</Text>
             </PromptCard>
 
-            <SentenceTiles {...props} />
+            <SentenceTiles {...props} placeholder={t("buildSentence")} />
         </View>
     );
 }

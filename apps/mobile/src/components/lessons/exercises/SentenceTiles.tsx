@@ -1,9 +1,12 @@
 import { useMemo } from "react";
 
 import { WordBank } from "@/components/lessons/WordBank";
-import { useFirstLanguageInterface } from "@/lib/firstLanguage/interfaceCopy";
 import { retryOrder, seededShuffle } from "@/lib/lessons/shuffle";
-import type { ArrangeWordsExercise, TranslateWordBankExercise } from "@/lib/lessons/types";
+import type {
+    ArrangeWordsExercise,
+    ListenArrangeWordsExercise,
+    TranslateWordBankExercise,
+} from "@/lib/lessons/types";
 
 import { tokenIndices, type ExerciseProps } from "./shared";
 
@@ -15,8 +18,11 @@ export function SentenceTiles({
     result,
     locked,
     again = false,
-}: ExerciseProps<ArrangeWordsExercise | TranslateWordBankExercise>) {
-    const t = useFirstLanguageInterface("lessons");
+    placeholder,
+}: ExerciseProps<ArrangeWordsExercise | ListenArrangeWordsExercise | TranslateWordBankExercise> & {
+    /** Shown in the answer row while it is empty. */
+    placeholder: string;
+}) {
     const tokens = useMemo(
         () => retryOrder(seededShuffle(exercise.tokens, exercise.id), exercise.id, again),
         [exercise.id, exercise.tokens, again],
@@ -27,7 +33,7 @@ export function SentenceTiles({
             tokens={tokens}
             placed={draft?.kind === "tokens" ? tokenIndices(draft.tokens, tokens) : []}
             disabled={locked}
-            placeholder={t("buildSentence")}
+            placeholder={placeholder}
             outcome={result ? (result.correct ? "correct" : "incorrect") : undefined}
             onChange={(next) =>
                 onDraftChange(

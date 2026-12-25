@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 
 import { PromptCard } from "@/components/lessons/PromptCard";
 import { Text } from "@/components/ui";
+import { useFirstLanguageInterface } from "@/lib/firstLanguage/interfaceCopy";
 import { useFirstLanguageLocalized } from "@/lib/lessons/localized";
 import { exercisePicture, phraseById } from "@/lib/lessons/lookup";
 import { spacing } from "@/lib/theme";
@@ -26,6 +27,7 @@ import type { ExerciseProps } from "./shared";
  */
 export function ArrangeWords(props: ExerciseProps<ArrangeWordsExercise>) {
     const { exercise, lesson } = props;
+    const t = useFirstLanguageInterface("lessons");
     const localized = useFirstLanguageLocalized();
     const phrase = phraseById(lesson, exercise.phraseId);
 
@@ -36,7 +38,7 @@ export function ArrangeWords(props: ExerciseProps<ArrangeWordsExercise>) {
                     <Text variant="body">{localized(phrase.meaning)}</Text>
                 </PromptCard>
             ) : null}
-            <SentenceTiles {...props} />
+            <SentenceTiles {...props} placeholder={t("buildSentence")} />
         </View>
     );
 }
