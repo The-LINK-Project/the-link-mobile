@@ -3,7 +3,7 @@ import { Redirect, Stack } from "expo-router";
 
 import { LoadingState } from "@/components/ui";
 import { useFirstLanguageStatus } from "@/lib/firstLanguage/sync";
-import { colors } from "@/lib/theme";
+import { colors, fontFamily } from "@/lib/theme";
 
 // Everything under (app) requires a signed-in Clerk session
 export default function AppLayout() {
@@ -24,6 +24,8 @@ export default function AppLayout() {
                 headerShadowVisible: false,
                 headerTintColor: colors.foreground,
                 headerStyle: { backgroundColor: colors.background },
+                headerTitleStyle: { fontFamily, fontWeight: "600" },
+                headerBackTitleStyle: { fontFamily },
                 contentStyle: { backgroundColor: colors.background },
                 headerBackButtonDisplayMode: "minimal",
                 title: "",

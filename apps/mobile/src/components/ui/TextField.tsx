@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 
-import { colors, fontSize, radius, spacing, TOUCH_TARGET } from "@/lib/theme";
+import { colors, fontFamily, fontSize, radius, spacing, TOUCH_TARGET } from "@/lib/theme";
 
 import { Text } from "./Text";
 
@@ -57,6 +57,7 @@ const styles = StyleSheet.create({
         borderRadius: radius.md,
         backgroundColor: colors.surface,
         paddingHorizontal: spacing.md,
+        fontFamily,
         fontSize: fontSize.md,
         color: colors.foreground,
     },

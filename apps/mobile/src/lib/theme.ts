@@ -1,3 +1,5 @@
+import { Platform } from "react-native";
+
 // Design tokens lifted from the web app's globals.css (light theme). Keep
 // these in sync with app/[locale]/globals.css so the app and site match.
 export const colors = {
@@ -59,6 +61,17 @@ export const radius = {
     xl: 24,
     full: 999,
 } as const;
+
+/**
+ * Geist, as on the website. app.json builds its five weights into the app, so
+ * `fontWeight` picks among them as usual. It has no Bengali, Tamil, Burmese or
+ * other such letters: those come from the phone's own fonts. The web preview
+ * has only the computer's fonts.
+ */
+export const fontFamily = Platform.select({
+    web: "Geist, system-ui, sans-serif",
+    default: "Geist",
+});
 
 export const fontSize = {
     xs: 12,
