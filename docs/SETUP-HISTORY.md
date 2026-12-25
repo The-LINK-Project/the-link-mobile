@@ -160,6 +160,7 @@ Production:  https://the-link-mobile-api.vercel.app
 Framework:   Express
 Node:        22.x
 Git root:    apps/api
+Region:      Singapore (sin1), beside the database; set in apps/api/vercel.json
 ```
 
 The Vercel project is independent from Alex's website Vercel project. Access to the website deployment is not required.
