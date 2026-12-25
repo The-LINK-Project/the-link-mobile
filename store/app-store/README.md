@@ -1,6 +1,6 @@
 # App Store listing
 
-Everything for the App Store listing that can be written before the Apple Developer account exists. Written on 6 November 2026, from the code on branch `ios/app-store-prep`.
+Everything for the App Store listing that can be written before the Apple Developer account exists. Written on 6 November 2026, from the code on branch `ios/app-store-prep`. The description was updated on 20 December 2026 for the six lessons added in November, and to say that sign-in is email and password only.
 
 | File | What it is |
 | --- | --- |
@@ -10,6 +10,7 @@ Everything for the App Store listing that can be written before the Apple Develo
 | `APP-PRIVACY.md` | Answers for the App Privacy questionnaire with the code behind each, plus input for the iOS privacy manifest. |
 | `SCREENSHOTS.md` | Apple's screenshot sizes, and how to take the iOS captures. |
 | `generate.py`, `assets/` | Screenshot generator for iPhone 6.9" and iPad 13", adapted from the Play listing's. |
+| `captures/`, `upload/` | Real iOS Simulator captures (iPhone 6.9", iPad 13") and the framed screenshots built from them. `upload/` is what goes to App Store Connect. |
 | `draft/` | Draft screenshots built from the Android captures. Layout check only: **never upload them.** |
 
 ## Current counts (`python3 check.py`)
@@ -20,7 +21,7 @@ Everything for the App Store listing that can be written before the Apple Develo
 | Subtitle | 29 | 30 |
 | Keywords (comma-joined) | 98 | 100 |
 | Promotional text | 152 | 170 |
-| Description | 2,425 | 4,000 |
+| Description | 2,935 | 4,000 |
 | Review notes | 3,826 | 4,000 |
 
 ## On the day the Apple account exists
