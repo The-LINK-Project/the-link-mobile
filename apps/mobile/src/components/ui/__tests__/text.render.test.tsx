@@ -3,6 +3,7 @@
  */
 
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import type { ReactTestInstance } from "react-test-renderer";
 
 import { setScreenReaderForTests } from "@/components/translate/useHoldToTranslate";
@@ -131,4 +132,35 @@ it("sends the whole sentence for a word in a text nested inside another", async 
         holdAt(50, 60);
     });
     expect(getPopup()).toMatchObject({ word: "up", context: "I want to top up  my card." });
+});
+
+describe("scripts taller than a Latin line", () => {
+    const lineHeight = (text: string) =>
+        StyleSheet.flatten(screen.getByText(text).props.style).lineHeight;
+
+    it.each(["မြန်မာ", "বাংলা", "हिन्दी", "தமிழ்", "ไทย"])(
+        "sets no line height on %s, so iOS cannot cut its top off",
+        (text) => {
+            render(
+                <Text variant="title" style={{ lineHeight: 32 }}>
+                    {text}
+                </Text>,
+            );
+            expect(lineHeight(text)).toBeUndefined();
+        },
+    );
+
+    it("keeps the set line height for Latin and Chinese", () => {
+        render(<Text>Tiếng Việt 中文</Text>);
+        expect(lineHeight("Tiếng Việt 中文")).toBe(24);
+    });
+
+    it("lets the English inside a Burmese line take the Burmese line's height", () => {
+        render(
+            <Text>
+                မြန်မာ <Text>platform</Text>
+            </Text>,
+        );
+        expect(lineHeight("platform")).toBeUndefined();
+    });
 });

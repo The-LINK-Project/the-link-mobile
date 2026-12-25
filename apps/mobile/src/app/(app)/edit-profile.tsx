@@ -85,6 +85,8 @@ export default function EditProfileScreen() {
                             label={t("firstName")}
                             value={firstName}
                             onChangeText={setFirstName}
+                            autoCorrect={false}
+                            spellCheck={false}
                             autoComplete="given-name"
                             textContentType="givenName"
                             onSubmitEditing={save}
@@ -95,6 +97,8 @@ export default function EditProfileScreen() {
                             label={t("lastName")}
                             value={lastName}
                             onChangeText={setLastName}
+                            autoCorrect={false}
+                            spellCheck={false}
                             autoComplete="family-name"
                             textContentType="familyName"
                             onSubmitEditing={save}

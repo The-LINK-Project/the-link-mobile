@@ -1,15 +1,14 @@
 import { useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { SpeakerButton } from "@/components/lessons/SpeakerButton";
 import { WordBank } from "@/components/lessons/WordBank";
-import { Text } from "@/components/ui";
 import { useFirstLanguageInterface } from "@/lib/firstLanguage/interfaceCopy";
 import { phraseById } from "@/lib/lessons/lookup";
 import { retryOrder, seededShuffle } from "@/lib/lessons/shuffle";
 import { useSpeech } from "@/lib/lessons/speech";
 import type { ListenArrangeWordsExercise } from "@/lib/lessons/types";
-import { spacing } from "@/lib/theme";
+import { SHORT_SCREEN, spacing } from "@/lib/theme";
 
 import { tokenIndices, type ExerciseProps } from "./shared";
 
@@ -31,6 +30,7 @@ export function ListenArrangeWords({
 }: ExerciseProps<ListenArrangeWordsExercise>) {
     const t = useFirstLanguageInterface("lessons");
     const { speak, speaking, hasPlayed } = useSpeech();
+    const short = useWindowDimensions().height < SHORT_SCREEN;
     const sentence = phraseById(lesson, exercise.phraseId)?.text ?? "";
     const tokens = useMemo(
         () => retryOrder(seededShuffle(exercise.tokens, exercise.id), exercise.id, again),
@@ -39,19 +39,14 @@ export function ListenArrangeWords({
     const placed = draft?.kind === "tokens" ? tokenIndices(draft.tokens, tokens) : [];
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, short ? styles.short : null]}>
             <SpeakerButton
                 onPlay={() => speak(sentence, "normal")}
                 onPlaySlow={() => speak(sentence, "slow")}
                 speaking={speaking}
                 hasPlayed={hasPlayed}
+                hint={t("tapToListen")}
             />
-
-            {hasPlayed ? null : (
-                <Text variant="caption" center>
-                    {t("tapToListen")}
-                </Text>
-            )}
 
             <WordBank
                 tokens={tokens}
@@ -73,4 +68,5 @@ export function ListenArrangeWords({
 
 const styles = StyleSheet.create({
     container: { gap: spacing.xl, alignItems: "stretch" },
+    short: { gap: spacing.lg },
 });

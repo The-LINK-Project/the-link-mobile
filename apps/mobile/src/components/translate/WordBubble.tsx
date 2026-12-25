@@ -15,6 +15,7 @@ import { Text } from "@/components/ui";
 import { useFirstLanguageInterface } from "@/lib/firstLanguage/interfaceCopy";
 import type { TranslationLanguage } from "@/lib/firstLanguage/languages";
 import { useSpeech } from "@/lib/lessons/speech";
+import { spokenLabel } from "@/lib/spokenLabel";
 import { lookupTranslation, type WordTranslation } from "@/lib/translate/lookup";
 import type { Popup } from "@/lib/translate/popupStore";
 import { colors, fontSize, radius, shadow, spacing } from "@/lib/theme";
@@ -76,7 +77,7 @@ export function WordBubble({
             (answer) => {
                 if (controller.signal.aborted) return;
                 setLookup({ status: "done", answer });
-                AccessibilityInfo.announceForAccessibility(`${word}. ${answer.translation}`);
+                AccessibilityInfo.announceForAccessibility(spokenLabel(word, answer.translation));
             },
             (error: unknown) => {
                 // The learner let go, or moved to another word. Nothing went

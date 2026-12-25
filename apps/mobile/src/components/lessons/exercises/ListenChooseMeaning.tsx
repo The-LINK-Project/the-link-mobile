@@ -3,7 +3,6 @@ import { StyleSheet, View } from "react-native";
 
 import { SpeakerButton } from "@/components/lessons/SpeakerButton";
 import { Tile } from "@/components/lessons/Tile";
-import { Text } from "@/components/ui";
 import { useFirstLanguageInterface } from "@/lib/firstLanguage/interfaceCopy";
 import { useFirstLanguageLocalized } from "@/lib/lessons/localized";
 import { choiceText } from "@/lib/lessons/lookup";
@@ -47,15 +46,8 @@ export function ListenChooseMeaning({
                 onPlaySlow={() => speak(exercise.audioText, "slow")}
                 speaking={speaking}
                 hasPlayed={hasPlayed}
+                hint={t("tapToListen")}
             />
-
-            {/* Without this, a learner who has never used an app like this has no
-          cue that the circle is the thing to press. */}
-            {hasPlayed ? null : (
-                <Text variant="caption" center>
-                    {t("tapToListen")}
-                </Text>
-            )}
 
             <View style={styles.choices}>
                 {choices.map((choice) => {

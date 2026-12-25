@@ -9,6 +9,7 @@ import { useFirstLanguageInterface } from "@/lib/firstLanguage/interfaceCopy";
 import type { Lesson } from "@/lib/lessons/types";
 import { lessonStage, type LessonStatus } from "@/lib/progress/model";
 import { canPractiseSpeaking } from "@/lib/speaking/context";
+import { spokenLabel } from "@/lib/spokenLabel";
 import { colors, radius, spacing, TOUCH_TARGET } from "@/lib/theme";
 
 import { Medallion, STAGE_COLORS } from "./Medallion";
@@ -84,9 +85,7 @@ export function LessonCard({ lesson, status, next = false, doneLabel, onSpeak }:
         >
             <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={[localized(lesson.title), stageLabel, detail]
-                    .filter(Boolean)
-                    .join(". ")}
+                accessibilityLabel={spokenLabel(localized(lesson.title), stageLabel, detail)}
                 accessibilityHint={localized(lesson.goal)}
                 onPress={() => router.push(`/lesson/${lesson.id}`)}
                 onPressIn={() => setPressed(true)}
@@ -130,7 +129,7 @@ export function LessonCard({ lesson, status, next = false, doneLabel, onSpeak }:
                 <View style={styles.speakRow}>
                     <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel={`${t("summarySpeak")}. ${localized(lesson.title)}`}
+                        accessibilityLabel={spokenLabel(t("summarySpeak"), localized(lesson.title))}
                         onPress={onSpeak}
                         style={({ pressed: down }) => [
                             styles.speak,

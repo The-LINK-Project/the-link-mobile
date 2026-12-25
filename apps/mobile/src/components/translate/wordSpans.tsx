@@ -39,7 +39,8 @@ const Span = RNText as ComponentType<TextProps & Pick<ViewProps, "onTouchStart">
  */
 const SentenceContext = createContext<string | null>(null);
 
-function plainText(node: React.ReactNode): string {
+/** All the characters a text draws, whatever it is nested in. */
+export function plainText(node: React.ReactNode): string {
     if (typeof node === "string") return node;
     if (typeof node === "number") return String(node);
     if (Array.isArray(node)) return node.map(plainText).join("");

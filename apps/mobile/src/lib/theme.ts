@@ -88,6 +88,12 @@ export const shadow = {
     },
 } as const;
 
+/**
+ * Below this height a phone (an iPhone SE is 667) has no room to spare, and an
+ * exercise draws itself smaller so that its last row clears the footer.
+ */
+export const SHORT_SCREEN = 700;
+
 /** Minimum touch target per Android accessibility guidance. */
 export const TOUCH_TARGET = 48;
 

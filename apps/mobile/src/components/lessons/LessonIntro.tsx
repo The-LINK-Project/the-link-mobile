@@ -9,6 +9,7 @@ import { useFirstLanguageInterface } from "@/lib/firstLanguage/interfaceCopy";
 import { localized, useFirstLanguageLocalized } from "@/lib/lessons/localized";
 import { useSpeech } from "@/lib/lessons/speech";
 import type { Lesson, VocabItem } from "@/lib/lessons/types";
+import { spokenLabel } from "@/lib/spokenLabel";
 import { colors, radius, spacing, TOUCH_TARGET } from "@/lib/theme";
 
 /**
@@ -61,7 +62,7 @@ export function LessonWords({ lesson }: { lesson: Lesson }) {
                     <Pressable
                         key={item.id}
                         accessibilityRole="button"
-                        accessibilityLabel={`${item.term}. ${native(item.meaning)}`}
+                        accessibilityLabel={spokenLabel(item.term, native(item.meaning))}
                         accessibilityHint={t("tapToListen")}
                         onPress={() => say(item)}
                         style={({ pressed }) => [styles.word, pressed && styles.pressed]}
