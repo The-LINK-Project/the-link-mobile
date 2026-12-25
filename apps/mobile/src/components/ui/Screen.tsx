@@ -1,6 +1,5 @@
 import {
     ActivityIndicator,
-    RefreshControl,
     ScrollView,
     StyleSheet,
     View,
@@ -20,8 +19,6 @@ type Props = ScrollViewProps & {
     fixed?: boolean;
     edges?: Edge[];
     padded?: boolean;
-    refreshing?: boolean;
-    onRefresh?: () => void;
 };
 
 /**
@@ -34,8 +31,6 @@ export function Screen({
     fixed = false,
     edges = ["bottom", "left", "right"],
     padded = true,
-    refreshing = false,
-    onRefresh,
     children,
     contentContainerStyle,
     ...rest
@@ -48,16 +43,6 @@ export function Screen({
                 <KeyboardAvoiding style={styles.fill}>
                     <ScrollView
                         keyboardShouldPersistTaps="handled"
-                        refreshControl={
-                            onRefresh ? (
-                                <RefreshControl
-                                    refreshing={refreshing}
-                                    onRefresh={onRefresh}
-                                    tintColor={colors.primaryDark}
-                                    colors={[colors.primaryDark]}
-                                />
-                            ) : undefined
-                        }
                         {...rest}
                         style={styles.fill}
                         contentContainerStyle={[
@@ -74,28 +59,15 @@ export function Screen({
     );
 }
 
-export function LoadingState({ label }: { label?: string }) {
+export function LoadingState() {
     return (
         <View style={styles.center}>
             <ActivityIndicator size="large" color={colors.primaryDark} />
-            {label ? (
-                <Text variant="caption" center style={styles.stateText}>
-                    {label}
-                </Text>
-            ) : null}
         </View>
     );
 }
 
-export function ErrorState({
-    message,
-    onRetry,
-    retryLabel,
-}: {
-    message: string;
-    onRetry?: () => void;
-    retryLabel?: string;
-}) {
+export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
     const t = useTranslations("mobile.common");
     return (
         <View style={styles.center}>
@@ -107,7 +79,7 @@ export function ErrorState({
             </Text>
             {onRetry ? (
                 <Button
-                    title={retryLabel ?? t("retry")}
+                    title={t("retry")}
                     variant="outline"
                     onPress={onRetry}
                     style={styles.retry}

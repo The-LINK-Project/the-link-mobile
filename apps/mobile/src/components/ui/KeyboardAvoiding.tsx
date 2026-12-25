@@ -19,19 +19,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export function KeyboardAvoiding({
     children,
     style,
-    /** Extra space to leave, e.g. for a bar rendered below this view */
-    extraOffset = 0,
 }: {
     children: React.ReactNode;
     style?: StyleProp<ViewStyle>;
-    extraOffset?: number;
 }) {
     const { height } = useReanimatedKeyboardAnimation();
     const insets = useSafeAreaInsets();
     const bottomInset = insets.bottom;
 
     const animatedStyle = useAnimatedStyle(() => ({
-        paddingBottom: Math.max(-height.value - bottomInset - extraOffset, 0),
+        paddingBottom: Math.max(-height.value - bottomInset, 0),
     }));
 
     return <Animated.View style={[style, animatedStyle]}>{children}</Animated.View>;

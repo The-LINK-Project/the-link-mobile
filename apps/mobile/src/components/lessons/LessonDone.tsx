@@ -53,11 +53,7 @@ export function LessonDone({
                     )}
                 </View>
                 {twoStages ? (
-                    <LessonStages
-                        learn="done"
-                        speak={speakingLeft ? "current" : "done"}
-                        size="lg"
-                    />
+                    <LessonStages learn="done" speak={speakingLeft ? "current" : "done"} />
                 ) : null}
             </LessonHeading>
 

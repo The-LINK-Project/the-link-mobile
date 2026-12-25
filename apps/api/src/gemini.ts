@@ -119,12 +119,6 @@ function jsonOutput(response: GenerateResponse): Record<string, unknown> {
 // down a short clip, judging one sentence, nor glossing one word needs much of it.
 const thinkingConfig = { thinkingLevel: "LOW" };
 
-const jsonConfig = (schema: object) => ({
-    responseMimeType: "application/json",
-    responseJsonSchema: schema,
-    thinkingConfig,
-});
-
 /**
  * A request to the first of these models with quota left. Only a quota error
  * moves on: any other failure would most likely repeat on the next model, and
@@ -147,6 +141,28 @@ function modelChain(apiKey: string, models: string[], quota: QuotaTracker) {
         }
         throw failure;
     };
+}
+
+/** One prompt to a model chain, answered as JSON in the shape of `schema`. */
+async function generateJson(
+    generateText: ReturnType<typeof modelChain>,
+    { system, prompt }: { system: string; prompt: string },
+    schema: object,
+    timeoutMs: number,
+) {
+    const response = await generateText(
+        {
+            systemInstruction: { parts: [{ text: system }] },
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: {
+                responseMimeType: "application/json",
+                responseJsonSchema: schema,
+                thinkingConfig,
+            },
+        },
+        timeoutMs,
+    );
+    return jsonOutput(response);
 }
 
 /**
@@ -221,17 +237,8 @@ export function createGeminiTutor(options: TutorOptions): TutorModel {
             return textOf(response);
         },
 
-        async draft({ system, prompt }, timeoutMs) {
-            const json = jsonOutput(
-                await generateText(
-                    {
-                        systemInstruction: { parts: [{ text: system }] },
-                        contents: [{ role: "user", parts: [{ text: prompt }] }],
-                        generationConfig: jsonConfig(DRAFT_SCHEMA),
-                    },
-                    timeoutMs,
-                ),
-            );
+        async draft(request, timeoutMs) {
+            const json = await generateJson(generateText, request, DRAFT_SCHEMA, timeoutMs);
             const { attempted, goalMet, reply } = json;
             if (
                 typeof attempted !== "boolean" ||
@@ -243,17 +250,8 @@ export function createGeminiTutor(options: TutorOptions): TutorModel {
             return { attempted, goalMet, reply };
         },
 
-        async rewrite({ system, prompt }, timeoutMs) {
-            const json = jsonOutput(
-                await generateText(
-                    {
-                        systemInstruction: { parts: [{ text: system }] },
-                        contents: [{ role: "user", parts: [{ text: prompt }] }],
-                        generationConfig: jsonConfig(REWRITE_SCHEMA),
-                    },
-                    timeoutMs,
-                ),
-            );
+        async rewrite(request, timeoutMs) {
+            const json = await generateJson(generateText, request, REWRITE_SCHEMA, timeoutMs);
             if (typeof json.reply !== "string") {
                 throw new GoogleError("Gemini returned an unexpected shape");
             }
@@ -383,17 +381,14 @@ export function createGeminiTranslator(options: {
 
     return {
         async translate(request, timeoutMs): Promise<TranslationDraft> {
-            const json = jsonOutput(
-                await generateText(
-                    {
-                        systemInstruction: {
-                            parts: [{ text: translationInstruction(request.language) }],
-                        },
-                        contents: [{ role: "user", parts: [{ text: translationPrompt(request) }] }],
-                        generationConfig: jsonConfig(TRANSLATE_SCHEMA),
-                    },
-                    timeoutMs,
-                ),
+            const json = await generateJson(
+                generateText,
+                {
+                    system: translationInstruction(request.language),
+                    prompt: translationPrompt(request),
+                },
+                TRANSLATE_SCHEMA,
+                timeoutMs,
             );
             const { translation, phraseText, phraseTranslation } = json;
             if (typeof translation !== "string") {

@@ -52,18 +52,10 @@ export function WithBack({ onBack, children }: { onBack?: () => void; children: 
 }
 
 /**
- * Back and Next on a row of their own, for a step whose footer is busy with
- * something else: the talk's record bar.
+ * Back on a row of its own, for a step whose footer is busy with something
+ * else: the talk's record bar.
  */
-export function StepNav({
-    onBack,
-    onNext,
-    nextLabel,
-}: {
-    onBack: () => void;
-    onNext?: () => void;
-    nextLabel?: string;
-}) {
+export function StepNav({ onBack }: { onBack: () => void }) {
     const t = useFirstLanguageInterface("lessons");
     return (
         <View style={styles.stepNav}>
@@ -75,15 +67,6 @@ export function StepNav({
                 steady="back"
                 onPress={() => onBack()}
             />
-            {onNext ? (
-                <Button
-                    title={nextLabel ?? t("next")}
-                    size="sm"
-                    variant="outline"
-                    steady="next"
-                    onPress={() => onNext()}
-                />
-            ) : null}
         </View>
     );
 }
@@ -98,9 +81,6 @@ const styles = StyleSheet.create({
     rest: { flex: 1, minWidth: "40%" },
     stepNav: {
         flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: spacing.md,
         paddingHorizontal: spacing.lg,
         paddingBottom: spacing.lg,
         backgroundColor: colors.surface,

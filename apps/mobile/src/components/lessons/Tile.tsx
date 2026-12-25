@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 
 import { Text } from "@/components/ui";
 import { spokenLabel } from "@/lib/spokenLabel";
@@ -28,7 +28,6 @@ type Props = {
     disabled?: boolean;
     /** Fill the available width, for full-width answer choices. */
     block?: boolean;
-    style?: StyleProp<ViewStyle>;
     accessibilityHint?: string;
 };
 
@@ -39,7 +38,6 @@ export function Tile({
     state = "default",
     disabled,
     block,
-    style,
     accessibilityHint,
 }: Props) {
     const isUsed = state === "used";
@@ -61,7 +59,6 @@ export function Tile({
                 // reads as physical even without sound.
                 pressed && !inert ? styles.pressed : null,
                 disabled && !isUsed ? styles.disabled : null,
-                style,
             ]}
         >
             <Text

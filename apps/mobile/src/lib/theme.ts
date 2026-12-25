@@ -41,7 +41,6 @@ export const colors = {
     primaryLip: "#3fbf86",
 
     white: "#ffffff",
-    black: "#000000",
 } as const;
 
 export const spacing = {
@@ -72,13 +71,6 @@ export const fontSize = {
 } as const;
 
 export const shadow = {
-    card: {
-        shadowColor: "#000",
-        shadowOpacity: 0.06,
-        shadowRadius: 8,
-        shadowOffset: { width: 0, height: 2 },
-        elevation: 2,
-    },
     raised: {
         shadowColor: "#000",
         shadowOpacity: 0.12,

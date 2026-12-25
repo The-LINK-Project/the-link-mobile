@@ -1,6 +1,7 @@
 import { isClerkAPIResponseError, useAuth } from "@clerk/expo";
 import { useLayoutEffect, useState } from "react";
 
+import { isAbortError, untilAborted } from "@/lib/abort";
 import type { FirstLanguage, TranslationLanguage } from "@/lib/firstLanguage/languages";
 import type { Progress } from "@/lib/progress/model";
 
@@ -71,7 +72,6 @@ export class ApiError extends Error {
     constructor(
         public status: number,
         message: string,
-        public body?: unknown,
     ) {
         super(message);
     }
@@ -82,36 +82,6 @@ function unsent(status: number, message: string): ApiError {
     const error = new ApiError(status, message);
     error.sent = false;
     return error;
-}
-
-/** What fetch throws for a cancelled request, for the same cancellation before it. */
-function abortError(): Error {
-    const error = new Error("The operation was aborted");
-    error.name = "AbortError";
-    return error;
-}
-
-/**
- * Waits for `promise`, or rejects with an AbortError once `signal` fires. Clerk
- * can sit on a token request with no connection for as long as it likes, and
- * a learner holding a word underground must still hear "No internet".
- */
-function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
-    if (signal.aborted) return Promise.reject(abortError());
-    return new Promise<T>((resolve, reject) => {
-        const onAbort = () => reject(abortError());
-        signal.addEventListener("abort", onAbort, { once: true });
-        promise.then(
-            (value) => {
-                signal.removeEventListener("abort", onAbort);
-                resolve(value);
-            },
-            (error: unknown) => {
-                signal.removeEventListener("abort", onAbort);
-                reject(error);
-            },
-        );
-    });
 }
 
 type RequestOptions = {
@@ -134,7 +104,8 @@ async function request<T>(
 ): Promise<T> {
     const generation = authGeneration;
     // The deadline covers getting a sign-in token as well as the request: with
-    // no connection Clerk can wait on a token indefinitely. The caller's signal
+    // no connection Clerk can wait on a token indefinitely, and a learner
+    // holding a word underground must still hear "No internet". The caller's signal
     // is folded into the deadline's controller rather than handed to fetch, so
     // the timeout keeps working exactly as it did and only one has to win.
     const controller = new AbortController();
@@ -195,7 +166,7 @@ async function request<T>(
         }
     } catch (error) {
         if (error instanceof ApiError) throw error;
-        const aborted = (error as { name?: string })?.name === "AbortError";
+        const aborted = isAbortError(error);
         // A caller who cancelled on purpose gets their abort back: nobody is
         // waiting to be told that the request they dropped did not finish.
         if (aborted && signal?.aborted) throw error;
@@ -215,7 +186,7 @@ async function request<T>(
         if (response.status === 401 && token && generation === authGeneration && onUnauthorized) {
             onUnauthorized();
         }
-        throw new ApiError(response.status, message, json);
+        throw new ApiError(response.status, message);
     }
 
     if (!json || typeof json !== "object") throw new ApiError(502, "Invalid server response");

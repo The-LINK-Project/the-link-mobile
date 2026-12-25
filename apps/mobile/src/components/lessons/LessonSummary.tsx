@@ -60,7 +60,7 @@ export function LessonSummary({
                 ) : null}
                 {speakingLeft ? (
                     <View style={styles.stages}>
-                        <LessonStages learn="done" speak="current" size="lg" />
+                        <LessonStages learn="done" speak="current" />
                         <Text variant="bodyStrong">{t("summarySpeakNext")}</Text>
                     </View>
                 ) : null}
