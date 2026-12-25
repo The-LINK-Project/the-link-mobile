@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
 
 import { useFirstLanguageInterface } from "@/lib/firstLanguage/interfaceCopy";
-import { colors } from "@/lib/theme";
+import { colors, fontFamily } from "@/lib/theme";
 
 export default function TabLayout() {
     const t = useFirstLanguageInterface("foundation");
@@ -14,6 +14,7 @@ export default function TabLayout() {
                 headerShown: false,
                 tabBarActiveTintColor: colors.primaryDark,
                 tabBarInactiveTintColor: colors.muted,
+                tabBarLabelStyle: { fontFamily, fontWeight: "500" },
                 tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
             }}
         >

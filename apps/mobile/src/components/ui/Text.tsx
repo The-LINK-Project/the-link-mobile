@@ -3,7 +3,7 @@ import { StyleSheet, Text as RNText, type TextProps } from "react-native";
 
 import { plainText, useWordSpans } from "@/components/translate/wordSpans";
 import { isTallScript, naturalLineHeight } from "@/lib/tallScript";
-import { colors, fontSize } from "@/lib/theme";
+import { colors, fontFamily, fontSize } from "@/lib/theme";
 
 type Variant =
     "display" | "title" | "heading" | "subheading" | "body" | "bodyStrong" | "caption" | "label";
@@ -75,7 +75,7 @@ export function Text({
                 color ? { color } : null,
                 center ? styles.center : null,
                 style,
-                // Last, so that it also undoes a line height from `style`.
+                // Last, so that it also undoes what `style` sets.
                 tall ? styles.tall : null,
             ]}
         >
@@ -86,9 +86,10 @@ export function Text({
 }
 
 const styles = StyleSheet.create({
-    base: { color: colors.foreground },
+    base: { fontFamily, color: colors.foreground },
     center: { textAlign: "center" },
-    tall: { lineHeight: undefined },
+    // Spacing the letters out would break the line that joins Bengali ones.
+    tall: { lineHeight: undefined, letterSpacing: 0 },
     display: {
         fontSize: fontSize.display,
         fontWeight: "800",

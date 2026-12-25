@@ -190,7 +190,15 @@ const styles = StyleSheet.create({
     detail: { fontSize: 13, fontWeight: "700", letterSpacing: 0, textTransform: "none" },
     title: { fontWeight: "800", color: "#3c3c3c" },
     description: { flexShrink: 1, color: "#6b6b6b" },
-    metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, paddingTop: spacing.xs },
+    metaRow: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        // A number is in Geist and a Tamil word in the phone's font, which sit
+        // at different heights in their lines.
+        alignItems: "baseline",
+        gap: 6,
+        paddingTop: spacing.xs,
+    },
     meta: { fontSize: 13, fontWeight: "700", color: "#737373" },
     speakRow: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
     speak: {
