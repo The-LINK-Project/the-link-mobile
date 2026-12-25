@@ -22,7 +22,7 @@ Everything for the App Store listing that can be written before the Apple Develo
 | Keywords (comma-joined) | 98 | 100 |
 | Promotional text | 152 | 170 |
 | Description | 2,935 | 4,000 |
-| Review notes | 3,826 | 4,000 |
+| Review notes | 3,834 | 4,000 |
 
 ## On the day the Apple account exists
 
